@@ -1,0 +1,13 @@
+- [ ] **DEV-01** Work item status is `ready` or `in-progress`; its stages are signed off (large features).
+- [ ] **DEV-02** Blocking rules read; none broken (state the check you ran for each that applies).
+- [ ] **DEV-03** Callers and usages of every edited symbol listed; blast radius reported.
+- [ ] **DEV-04** Build and lint commands pass (paste the summary line).
+- [ ] **DEV-05** Tests added or updated for the change; the test command passes.
+- [ ] **DEV-06** Acceptance criteria each mapped to a test or a manual check.
+- [ ] **DEV-07** No secret, credential or personal data added anywhere.
+- [ ] **DEV-08** Diff reviewed by you: no stray files, debug output or unrelated edits.
+- [ ] **DEV-09** Docs you changed (module, reference, rule) are updated and still valid.
+- [ ] **DEV-10** Journal has an entry for each decision or correction; session entry written.
+- [ ] **DEV-11** Limitations, rules and traps and open unknowns of every named module (and sub-module) read; no `blocking: yes` unknown left on the item or those modules.
+- [ ] **DEV-12** Every claim you report has a `test-evidence` record with the command and its result; unchecked claims are under `Unknown`.
+- [ ] **DEV-13** Each named module has a changes entry naming this item, or the item has a `## Knowledge capture` section saying why none is needed; new `Known` facts have sources.

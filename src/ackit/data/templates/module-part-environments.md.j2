@@ -1,0 +1,20 @@
+# {{ title }}
+
+## Boundary
+
+- Covers: {{ owns }}
+{% for p, o in others %}- Not here: {{ o }} -> `{{ p }}`
+{% endfor %}
+<!-- What this part holds and what it does not: keep `Covers`, and keep only the `Not here` lines a reader of this part could look for here (at least one); each names the part that owns it. -->
+
+## Environments
+
+<!-- Configuration that differs per environment (settings, flags, endpoints, credentials' names, never their values) is recorded here, for each environment. -->
+
+## Known
+
+<!-- Facts within this part's boundary that you checked, one bullet each, each with its source (a URL, a link, a `path/to/file:line`, a document id or `checked: <check> @ <commit or date>`) and `@ <commit | YYYY-MM-DD>`, the point it was checked at. No hedging: what is not checked goes under Unknown. Facts that cut across parts stay in module.md. Write `none` if there is nothing yet; an empty section is not allowed once the part leaves draft. -->
+
+## Unknown
+
+<!-- What is not yet known within this part's boundary, one bullet each: what it is, `find: <how it will be found>`, `blocking: yes|no`. A `blocking: yes` unknown stops the start gate of a task that names the module. Write `none` if there is nothing (the section is required). -->

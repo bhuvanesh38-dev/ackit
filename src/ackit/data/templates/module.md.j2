@@ -1,0 +1,31 @@
+# {{ title }}
+
+## Scope
+
+<!-- The module's brief intro, read first: what it is, why it exists and what it is not, in two to four sentences. The detail lives in the parts (a folder module) or in sections named for the parts (a one-file module). -->
+<!-- The frontmatter `path` names the source this module owns. When the module is "everything in a shared package except ...", add `path_exclude: [glob, ...]` (relative globs written with `/`; no leading `/`, `\` or `~`, no drive letter, no `..`) to the frontmatter; the kit checks its shape and shows it in `ackit module show`, it does not evaluate the globs. -->
+{% if folder %}
+## Parts
+
+<!-- The map of this module's parts: one bullet per part file beside this one, `- [<part>](<part>.md): <what it owns>`; every part file is listed and no other (ACF057). `ackit new module-part` adds the line. -->
+{% endif %}
+
+## Known
+
+<!-- Cross-cutting facts about this module only (facts that no single part owns); a fact about the architecture, flows, interfaces, data, dependencies, environments or rules of a folder module goes in that part's own `## Known`. One bullet each, each with its source (a URL, a link, a `path/to/file:line`, a document id or `checked: <check> @ <commit or date>`) and `@ <commit | YYYY-MM-DD>`, the point it was checked at. No hedging: what is not checked goes under Unknown. -->
+
+## Unknown
+
+<!-- What is not yet known, one bullet each: what it is, `find: <how it will be found>`, `blocking: yes|no`. Write `none` if there is nothing. -->
+
+## Limitations
+
+<!-- What this module cannot do or must not be used for: the limits of this description and of the module. Write `none known` if there is nothing; empty is not allowed once the module leaves draft. A known product defect is an issue (`I-...`): record it with `ackit new issue` and link it here (`[I-007](/issues/...)`), do not describe the defect here. -->
+
+## Tests
+
+<!-- A list of the test paths that cover this module, one per line (a file, a folder or a command), for example `- src/test/java/pay/`. Write `none` if there are no tests. Not required, and the kit does not check the list. -->
+
+## Owners
+
+Who is accountable (see [responsibilities](/responsibilities.md)).
