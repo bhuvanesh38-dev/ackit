@@ -149,6 +149,7 @@ Progressive disclosure: read `AGENTS.md` first, then only what the task needs. R
 - [ADR-0034: A module part states its own facts](/decisions/ADR-0034-a-module-part-states-its-own-facts.md)
 - [ADR-0035: A module may exclude paths](/decisions/ADR-0035-a-module-may-exclude-paths.md)
 - [ADR-0036: A module is an intro plus parts that each own one responsibility](/decisions/ADR-0036-a-module-is-an-intro-plus.md)
+- [ADR-0037: A done feature is closed out into its module documents](/decisions/ADR-0037-a-done-feature-is-closed-out.md)
 
 ## Journals
 

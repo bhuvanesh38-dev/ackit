@@ -102,3 +102,23 @@ def test_verify_doc_without_a_bundle_is_unchanged(good):
     p = put(good, "decisions/ADR-0099-x.md", {"type": "decision", "id": "ADR-0099", "title": "x", "status": "proposed", "history": ["proposed"]})
     verify_doc(p, "human:o", "accepted")
     assert hist(p)[-1]["status"] == "accepted"
+
+
+def test_skip_small_lets_a_small_task_move_without_the_gate(good):
+    p = _task(good, points=1, **IN_PROGRESS)
+    cfg(good, status_gate={"enabled": True, "skip_small": True})
+    assert status(good, "in-review") == 0 and hist(p)[-1]["status"] == "in-review"
+
+
+def test_skip_small_still_gates_a_bigger_task_and_is_off_by_default(good):
+    _task(good, points=5, signoff={"by": "human:x", "at": "2026-11-01T00:00:00Z"}, **IN_PROGRESS)
+    cfg(good, status_gate={"enabled": True, "skip_small": True})
+    assert status(good, "in-review") == 1
+    _task(good, points=1, **IN_PROGRESS)
+    cfg(good, status_gate={"enabled": True, "skip_small": False})
+    assert status(good, "in-review") == 1
+
+
+def test_skip_small_must_be_a_boolean(good):
+    from ackit.statuses import gate_problems
+    assert gate_problems({"skip_small": "yes"}, "status_gate")
