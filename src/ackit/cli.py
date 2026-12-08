@@ -360,6 +360,34 @@ def cmd_status(a) -> int:
     return 0
 
 
+def cmd_close_out(a) -> int:
+    from . import closeout
+    try:
+        b = Bundle.load(a.bundle)
+        pl = closeout.plan(b, a.feature, issue_ids=a.issue or [], journal_ref=a.journal)
+    except closeout.CloseOutError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"close-out of {pl.feature.id} {pl.feature.title}: {len(pl.remove)} document(s) would be removed")
+    for d in pl.remove:
+        print(f"  remove {d.rel}")
+    if pl.journal is not None:
+        print(f"  journal entry into {pl.journal.rel}:")
+        for line in pl.entry.rstrip().splitlines():
+            print(f"    {line}")
+    if pl.refusals:
+        print("refused:", file=sys.stderr)
+        for r in pl.refusals:
+            print(f"  {r}", file=sys.stderr)
+        return 1
+    if not a.apply:
+        print("dry run: nothing written (add --apply)")
+        return 0
+    removed = closeout.apply(pl)
+    print(f"done: journal entry written, {len(removed)} document(s) removed; run `ackit index --write` and `ackit validate`")
+    return 0
+
+
 def _warn_after_close(a, r: dict) -> None:
     """After a move into a closed status, print what validation now says about the document (ACF054, ACF055 and the rest) as a warning block.
     The move is kept and the exit code stays 0: closing with evidence is a validation rule (design D8), not a gate."""
@@ -757,6 +785,14 @@ def main(argv=None) -> int:
     s.add_argument("--by", help="who makes the move, recorded in `history` (default: $ACKIT_AUTHOR; left out when neither is set)")
     s.add_argument("--note", help="why the move is made, recorded as `note` on the history entry (left out when not given)")
     s.set_defaults(fn=cmd_status)
+
+    s = sub.add_parser("close-out", help="when a feature is done: write one journal entry and remove its tasks, evidence, reviews and hand-offs (dry run unless --apply)")
+    s.add_argument("feature", help="feature id, e.g. F-013")
+    s.add_argument("--issue", action="append", help="an issue id that belongs to this feature (repeatable; an issue carries no feature link)")
+    s.add_argument("--journal", help="the journal to write the entry to (needed when the bundle has more than one)")
+    s.add_argument("--apply", action="store_true", help="write the entry and delete the documents; without it, only the plan is printed")
+    bundle_arg(s)
+    s.set_defaults(fn=cmd_close_out)
 
     s = sub.add_parser("migrate", help="move a bundle from ACF 1.x to 2.0 once (epics, module and task headings, optional history dates)")
     bundle_arg(s)

@@ -6,7 +6,7 @@
       shop-api:
         repositories: [shop-api, shop-lib]    # one repository or a group of them
         status_sets: {work: {...}}            # replaces a set by name for documents whose `project` is this id
-        status_gate: {enabled: true, on: [in-review, done]}
+        status_gate: {enabled: true, on: [in-review, done], skip_small: true}   # skip_small: a task at or below points.auto_start_max needs no gate
     status_gate: {enabled: false, on: [in-review, done]}     # the bundle-level default; a project's keys win
 
 A status set gains `category: {<status>: open|in-progress|closed}` and, for closed statuses, `evidence: {<status>: required|none}`.
@@ -101,9 +101,11 @@ def gate_problems(raw: Any, where: str, statuses: list[str] | None = None) -> li
         return []
     if not isinstance(raw, dict):
         return [f"`{where}` must be a mapping {{enabled, on}}"]
-    out = [f"`{where}.{k}` is not a known key (known: enabled, on)" for k in raw if k not in ("enabled", "on")]
+    out = [f"`{where}.{k}` is not a known key (known: enabled, on, skip_small)" for k in raw if k not in ("enabled", "on", "skip_small")]
     if "enabled" in raw and not isinstance(raw["enabled"], bool):
         out.append(f"`{where}.enabled` must be true or false, got {raw['enabled']!r}")
+    if "skip_small" in raw and not isinstance(raw["skip_small"], bool):
+        out.append(f"`{where}.skip_small` must be true or false, got {raw['skip_small']!r}")
     on = raw.get("on")
     if "on" in raw and not (isinstance(on, list) and on and all(isinstance(s, str) and s for s in on)):
         out.append(f"`{where}.on` must be a non-empty list of status names, got {on!r}")

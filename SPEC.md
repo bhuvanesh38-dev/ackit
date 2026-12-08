@@ -329,6 +329,8 @@ The core of ACF names no company, repository, host or tool; code hosts and ticke
 | ACF055 | error | a task closed under the same condition that names `modules` has, for each module, a changes entry (ACF048 format, in the module's `changes` part or `## Changes` section) whose `Task` label names the task, or a non-empty `## Knowledge capture` section |
 | ACF056 | error | a module part's `## Boundary` has a `- Covers:` bullet and at least one `- Not here:` bullet that names another part (plain, in backticks or as `<part>.md`) or links a part of another module (`../<module>/<part>.md`); a missing `## Boundary` is ACF005 (ADR-0036) |
 | ACF057 | error | a folder module that has module parts beside it carries `## Parts`: one `- [<part>](<part>.md): <what it owns>` bullet per part file, each part once, every part file listed and no entry without a file (ADR-0036) |
+| ACF058 | warn | a feature in a closed status that needs evidence has no tasks left under it: the result is in the module documents and `ackit close-out <feature>` has removed the working documents (ADR-0037) |
+| ACF059 | warn | a module or module part stays within `module_lint.max_lines` (default 200) and has no run of `module_lint.max_inventory_run` (default 8) bullets that only name code (a backticked path or identifier with at most a short description): the code states those, the document keeps why, non-standard rules and outside facts |
 
 ## 10. Gates
 

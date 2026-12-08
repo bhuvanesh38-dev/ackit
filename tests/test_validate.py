@@ -112,6 +112,12 @@ def c057(r):
     put(r, "modules/m1/module.md", {"type": "module", "id": "M-m1", "title": "m", "path": "src/m"}, _MOD)
     put(r, "modules/m1/data.md", {"type": "module-part", "title": "d", "module": "M-m1", "part": "data"},
         "# d\n\n## Known\n\nnone\n\n## Unknown\n\nnone\n", parts_map=False)
+def c058(r):
+    from conftest import feature
+    _task(r, feature="F-001")
+    feature(r, status="done", history=["draft", "ready", "in-progress", "in-review", "done"], evidence_waiver={"reason": "r", "by": "human:x", "at": "2026-11-01T00:00:00Z"})     # after _task, which writes its own draft F-001
+def c059(r):
+    put(r, "modules/m1/module.md", {"type": "module", "id": "M-m1", "title": "m", "path": "src/m"}, _MOD + "\n## Files\n\n" + "\n".join(f"- `src/m/f{i}.py`" for i in range(9)) + "\n")
 def feature_b():
     from conftest import feature_body
     return feature_body()
@@ -122,7 +128,7 @@ CASES = {"ACF001": c001, "ACF002": c002, "ACF003": c003, "ACF004": c004, "ACF005
          "ACF017": c017, "ACF018": c018, "ACF019": c019, "ACF020": c020, "ACF021": c021, "ACF022": c022, "ACF023": c023, "ACF024": c024,
          "ACF025": c025, "ACF026": c026, "ACF027": c027, "ACF028": c028, "ACF029": c029, "ACF030": c030,
          "ACF031": c031, "ACF032": c032, "ACF033": c033, "ACF034": c034, "ACF035": c035, "ACF036": c036, "ACF037": c037, "ACF038": c038, "ACF039": c039, "ACF040": c040, "ACF041": c041, "ACF042": c042, "ACF043": c043, "ACF044": c044, "ACF045": c045, "ACF046": c046, "ACF047": c047, "ACF048": c048, "ACF049": c049,
-         "ACF050": c050, "ACF051": c051, "ACF052": c052, "ACF053": c053, "ACF054": c054, "ACF055": c055, "ACF056": c056, "ACF057": c057}
+         "ACF050": c050, "ACF051": c051, "ACF052": c052, "ACF053": c053, "ACF054": c054, "ACF055": c055, "ACF056": c056, "ACF057": c057, "ACF058": c058, "ACF059": c059}
 
 
 def test_every_rule_has_a_case():

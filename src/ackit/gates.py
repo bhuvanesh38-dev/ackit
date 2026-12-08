@@ -154,11 +154,24 @@ def check_gate(b: Bundle, gate: str, item_ref: str, role: str | None = None, now
             add("review", "fail", f"blocked review: {blocked}")
         else:
             add("review", "pass" if rv else "warn", f"{len(rv)} review record(s)" if rv else "no review record yet (needed before done)")
+        if item.type == "feature":
+            tasks = [t for t in b.of_type("task") if str(t.meta.get("feature")) == item.id]
+            lacking = sorted({i.path for i in validate(b, now=now, only={t.rel for t in tasks}) if i.severity == "error" and i.code in ("ACF054", "ACF055")})
+            add("module-record", "fail" if lacking else "pass",
+                f"the module documents do not yet record these tasks (ACF054/ACF055): {lacking[:5]}" if lacking else "every task of the feature is recorded in the module documents")
         sec = [r for r in rv if r.meta.get("role") == "security"]
         add("security-review", "pass" if sec else "warn", "security review present" if sec else "none (needed when the change touches auth, input or data)")
     else:
         add("gate", "fail", f"unknown gate '{gate}'")
     return res
+
+
+def _is_small(b: Bundle, doc: Doc) -> bool:
+    """A task whose points are at or below `points.auto_start_max` (the size that already needs no sign-off): with `status_gate.skip_small` it needs no hand-off gate either."""
+    from .validate import points_config
+    pts = doc.meta.get("points")
+    cfg, _problem = points_config(b.config)
+    return doc.type == "task" and isinstance(pts, int) and not isinstance(pts, bool) and pts <= cfg["auto_start_max"]
 
 
 def status_gate_result(b: Bundle, doc: Doc, new: str, now=None) -> GateResult | None:
@@ -168,5 +181,7 @@ def status_gate_result(b: Bundle, doc: Doc, new: str, now=None) -> GateResult | 
         return None
     cfg = gate_for(doc, b.config)
     if not cfg["enabled"] or new not in cfg["on"]:
+        return None
+    if cfg.get("skip_small") and _is_small(b, doc):
         return None
     return check_gate(b, "handoff", doc.id or doc.cid, now=now)

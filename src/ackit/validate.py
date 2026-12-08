@@ -32,6 +32,7 @@ DEFAULT_SEVERITY = {
     "ACF043": "error", "ACF044": "error", "ACF045": "warn", "ACF046": "error", "ACF047": "error",
     "ACF048": "error", "ACF049": "error", "ACF050": "error", "ACF051": "error", "ACF052": "error", "ACF053": "error",
     "ACF054": "error", "ACF055": "error", "ACF056": "error", "ACF057": "error",
+    "ACF058": "warn", "ACF059": "warn",
 }
 RULE_TEXT = {
     "ACF001": "frontmatter parses", "ACF002": "non-empty type", "ACF003": "type is in the registry",
@@ -71,6 +72,8 @@ RULE_TEXT = {
     "ACF055": "a closed task that names modules has, per module, a changes entry whose Task label names it, or a `## Knowledge capture` section",
     "ACF056": "a module part's `## Boundary` has a `Covers:` bullet and at least one `Not here:` bullet naming the part that owns it",
     "ACF057": "a folder module with parts has `## Parts`, one `- [<part>](<part>.md): <what it owns>` bullet per part file and no other",
+    "ACF058": "a done feature does not keep its working documents: run `ackit close-out` (ADR-0037)",
+    "ACF059": "a module document stays within its size budget and does not list the code (a long run of path or identifier bullets)",
 }
 CHANGE_KINDS = ("develop", "enhance", "refactor", "fix", "port")
 TREE_TYPES = ("task", "module")
@@ -82,6 +85,8 @@ SESSION_HEAD_RE = re.compile(
 # Status names used as data, not as work-lifecycle logic: the statuses at which a knowledge-bearing document (of any type, so any status set) may still
 # have an empty Limitations section. The work-lifecycle rules (ACF027, ACF032, ACF017 stage order) read the status set's categories instead.
 PAST_DRAFT_OFF = (None, "draft", "proposed", "open", "cancelled")
+MODULE_LINT_DEFAULTS = {"max_lines": 200, "max_inventory_run": 8}
+INVENTORY_BULLET = re.compile(r"^\s*[-*]\s+`[^`]+`\s*(?:[-\u2013\u2014:]\s*.{0,60})?$")
 POINTS_DEFAULTS = {"scale": [1, 2, 3, 5, 8], "auto_start_max": 2, "signoff_max": 5}
 
 
@@ -362,12 +367,14 @@ class Validator:
         elif d.type == "session-index":
             self.session_index(d)
         elif d.type == "module":
+            self.module_lint(d)
             self.change_entries(d, section="Changes", level=3)
             if Path(d.rel).name == "module.md":
                 beside = [p for p in b.of_type("module-part") if Path(p.rel).parent == Path(d.rel).parent]
                 for msg in parts_mod.map_problems(d, beside):
                     self.add("ACF057", d.rel, msg)
         elif d.type == "module-part":
+            self.module_lint(d)
             self.module_part(d)
         elif d.type == "feature-stage":
             if m.get("stage") not in b.registry["stages"]:
@@ -377,6 +384,8 @@ class Validator:
                 self.require_sections(d, need)
             if st == "signed-off" and not (isinstance(m.get("signoff"), dict) and m["signoff"].get("by")):
                 self.add("ACF027", d.rel, "signed-off stage needs `signoff: {by, at}`")
+        if d.type == "feature":
+            self.done_feature_cleared(d, sset, st)
         if d.type == "feature" and m.get("tier") == "small" and left_initial(sset, st):
             if not (isinstance(m.get("signoff"), dict) and m["signoff"].get("by")):
                 self.add("ACF027", d.rel, "small feature past draft needs `signoff: {by, at}`")
@@ -733,6 +742,39 @@ class Validator:
                     self.add("ACF048", d.rel, f"changes entry '{text[:40]}' lacks the **{lab}:** label")
         if dates != sorted(dates, reverse=True):
             self.add("ACF048", d.rel, "changes entries must be newest first")
+
+    # ---------------------------------------------------------------- close-out (ADR-0037)
+    def done_feature_cleared(self, d: Doc, sset: dict | None, st: str | None):
+        """ACF058: a feature that is done and still has tasks under it: their facts belong in the module documents, then `ackit close-out` removes them."""
+        if not sset or not st or not closes_with_evidence(sset, st):
+            return
+        left = [t for t in self.b.of_type("task") if str(t.meta.get("feature")) == d.id]
+        if left:
+            self.add("ACF058", d.rel, f"{d.id} is {st} and still has {len(left)} task(s) in the tree: record the result in the module documents, then `ackit close-out {d.id}`")
+
+    def module_lint(self, d: Doc):
+        """ACF059: a module document holds what the code cannot say. Two checks that need no judgement: a size budget, and a run of bullets that only name code."""
+        cfg = (self.b.config or {}).get("module_lint") or {}
+        cfg = cfg if isinstance(cfg, dict) else {}
+
+        def positive(key: str) -> int:
+            v = cfg.get(key)
+            return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else MODULE_LINT_DEFAULTS[key]      # a wrong value falls back to the default, never crashes
+        max_lines, max_run = positive("max_lines"), positive("max_inventory_run")
+        lines = d.body.splitlines()
+        if len(lines) > max_lines:
+            self.add("ACF059", d.rel, f"{len(lines)} lines, over the budget of {max_lines}: keep why, non-standard rules and outside facts; the code states the rest (`module_lint.max_lines` in ackit.yaml)")
+        run, fence = 0, False
+        for ln in lines:
+            if ln.lstrip().startswith("```"):
+                fence = not fence
+            if not fence and INVENTORY_BULLET.match(ln):
+                run += 1
+                if run == max_run:
+                    self.add("ACF059", d.rel, f"{max_run} bullets in a row only name code (paths or identifiers): that lists what the code already says; say why it exists instead")
+                    break
+            elif ln.strip():
+                run = 0
 
     def knowledge_rules(self, d: Doc, spec: dict):
         """ACF050 to ACF053 over the Known, Unknown and Limitations sections a type requires; not for an item closed before the migration."""

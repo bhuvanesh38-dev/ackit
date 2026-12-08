@@ -10,6 +10,13 @@ generated:
 
 # Changelog
 
+## Unreleased
+
+- `ackit close-out <feature>` (ADR-0037): folds a done feature's tasks, named issues, evidence, reviews and hand-offs into one journal entry and removes them; dry run by default, refuses every unsafe case.
+- ACF058 (a done feature still has tasks in the tree) and ACF059 (a module document over `module_lint.max_lines`, default 200, or a run of `max_inventory_run`, default 8, file-only bullets), both warnings.
+- Feature hand-off gate: new `module-record` check (every task is recorded in the module documents).
+- `status_gate.skip_small`: a task at or below `points.auto_start_max` needs no hand-off gate.
+
 ## 2.0.0 - 2026-12-01 (F-006, F-007)
 
 Format ACF 2.0. A major bump: the guarantee that a 1.0 to 1.4 bundle validates unchanged ends here. The package version is 2.0.0. The decisions are ADR-0022 to ADR-0036, all accepted; a bundle below 2.0 moves with `ackit migrate` (SPEC section 13, docs/ADOPTION.md).
